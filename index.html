@@ -56,21 +56,10 @@
     }
 
     /* ---------- AR FRAME AREA ---------- */
-    #frameWrap {
-      position: fixed;
-      top: 92px; left: 16px; right: 16px;
-      height: 42vh;
-      z-index: 5;
-      border-radius: 24px;
-      border: 6px solid #FFFFFF;
-      box-shadow: 0 0 0 9999px #FBEFDD, 0 6px 18px rgba(90,60,40,0.18);
-      overflow: hidden;
-      background: transparent;
-    }
     #badge3d {
       position: fixed;
       z-index: 9998;
-      top: 108px; right: 30px;
+      top: 100px; right: 20px;
       background: rgba(255,255,255,0.92);
       border-radius: 50%;
       width: 42px; height: 42px;
@@ -91,8 +80,8 @@
       z-index: 6;
       font-family: 'Fredoka', sans-serif;
       color: #5B3A29;
-      background: rgba(255,255,255,0.85);
-      padding: 10px;
+      background: rgba(255,255,255,0.9);
+      padding: 12px;
       border-radius: 14px;
     }
 
@@ -100,7 +89,7 @@
     #dots {
       position: fixed;
       z-index: 9999;
-      top: calc(92px + 42vh + 10px);
+      bottom: 18px;
       left: 0; right: 0;
       display: none;
       justify-content: center;
@@ -118,7 +107,7 @@
     }
     #swipeHint {
       position: fixed;
-      top: calc(92px + 42vh + 26px);
+      bottom: 44px;
       left: 0; right: 0;
       text-align: center;
       font-size: 0.72em;
@@ -127,20 +116,46 @@
       z-index: 9999;
     }
 
-    /* ---------- INFO PANEL ---------- */
+    /* ---------- INFO POPUP ---------- */
+    #popupBackdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(59,35,24,0.35);
+      z-index: 9998;
+      display: none;
+    }
+    #popupBackdrop.active { display: block; }
+
     #infoPanel {
       position: fixed;
-      left: 0; right: 0; bottom: 0;
-      top: calc(92px + 42vh + 46px);
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 92%;
+      max-width: 480px;
+      max-height: 78vh;
       overflow-y: auto;
       display: none;
       background: #FBEFDD;
-      border-radius: 22px 22px 0 0;
+      border-radius: 22px;
       z-index: 9999;
-      padding: 12px 16px 30px;
-      box-shadow: 0 -6px 20px rgba(0,0,0,0.12);
+      padding: 16px 18px 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.25);
     }
     #infoPanel.active { display: block; }
+
+    #closePopup {
+      position: absolute;
+      top: 10px; right: 12px;
+      width: 30px; height: 30px;
+      border-radius: 50%;
+      background: #F3AEB8;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.9em;
+    }
 
     .ribbon {
       background: linear-gradient(90deg, #F3AEB8, #F6C6CE);
@@ -219,19 +234,21 @@
     .more-details .label { color: #A9805F; font-weight: 700; }
     .teddy {
       position: absolute;
-      bottom: -20px; left: -16px;
-      width: 68px;
+      bottom: -60px; left: -50px;
+      width: 272px;
       height: auto;
       transform: rotate(-8deg);
       z-index: 2;
+      pointer-events: none;
     }
     .tape {
       position: absolute;
-      top: -18px; right: -6px;
-      width: 82px;
+      top: -60px; right: -40px;
+      width: 328px;
       height: auto;
       transform: rotate(18deg);
       z-index: 2;
+      pointer-events: none;
     }
   </style>
 </head>
@@ -248,13 +265,14 @@
     </div>
   </div>
 
-  <div id="frameWrap"></div>
   <div id="badge3d">🔄3D</div>
   <div id="scanHint">Point your camera at the menu 🍡</div>
   <div id="dots"></div>
   <div id="swipeHint">⟵ swipe to see other dishes ⟶</div>
 
+  <div id="popupBackdrop"></div>
   <div id="infoPanel">
+    <div id="closePopup">✕</div>
     <div class="ribbon">
       <h2 id="dishName"></h2>
       <span class="price" id="dishPrice"></span>
@@ -398,8 +416,7 @@
       currentIndex = i;
     }
 
-    // ---- swipe (change dish) + vertical drag (rotate model) on the frame ----
-    const frame = document.getElementById('frameWrap');
+    // ---- swipe (change dish) + vertical drag (rotate model) on full screen ----
     let startX = 0, startY = 0, dragging = false, mode = null;
     let rotX = 0;
 
@@ -429,13 +446,40 @@
       dragging = false; mode = null; rotX = 0;
     }
 
-    frame.addEventListener('touchstart', e => dragStart(e.touches[0].clientX, e.touches[0].clientY));
-    frame.addEventListener('touchmove', e => { dragMove(e.touches[0].clientX, e.touches[0].clientY); e.preventDefault(); }, { passive: false });
-    frame.addEventListener('touchend', e => dragEnd(e.changedTouches[0].clientX, e.changedTouches[0].clientY));
+    function isInsidePopup(target) {
+      const panel = document.getElementById('infoPanel');
+      return panel.contains(target);
+    }
 
-    frame.addEventListener('mousedown', e => dragStart(e.clientX, e.clientY));
+    document.addEventListener('touchstart', e => {
+      if (isInsidePopup(e.target)) return;
+      dragStart(e.touches[0].clientX, e.touches[0].clientY);
+    });
+    document.addEventListener('touchmove', e => {
+      if (isInsidePopup(e.target)) return;
+      dragMove(e.touches[0].clientX, e.touches[0].clientY);
+      e.preventDefault();
+    }, { passive: false });
+    document.addEventListener('touchend', e => {
+      if (isInsidePopup(e.target)) return;
+      dragEnd(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+    });
+
+    document.addEventListener('mousedown', e => {
+      if (isInsidePopup(e.target)) return;
+      dragStart(e.clientX, e.clientY);
+    });
     window.addEventListener('mousemove', e => dragMove(e.clientX, e.clientY));
     window.addEventListener('mouseup', e => dragEnd(e.clientX, e.clientY));
+
+    document.getElementById('closePopup').addEventListener('click', () => {
+      document.getElementById('infoPanel').classList.remove('active');
+      document.getElementById('popupBackdrop').classList.remove('active');
+    });
+    document.getElementById('popupBackdrop').addEventListener('click', () => {
+      document.getElementById('infoPanel').classList.remove('active');
+      document.getElementById('popupBackdrop').classList.remove('active');
+    });
 
     const target = document.getElementById('target');
     target.addEventListener('targetFound', () => {
@@ -443,6 +487,7 @@
       document.getElementById('dots').style.display = 'flex';
       document.getElementById('swipeHint').style.display = 'block';
       document.getElementById('infoPanel').classList.add('active');
+      document.getElementById('popupBackdrop').classList.add('active');
       showDish(currentIndex);
     });
     target.addEventListener('targetLost', () => {
@@ -450,6 +495,7 @@
       document.getElementById('dots').style.display = 'none';
       document.getElementById('swipeHint').style.display = 'none';
       document.getElementById('infoPanel').classList.remove('active');
+      document.getElementById('popupBackdrop').classList.remove('active');
     });
 
     // disable picture-in-picture icon on the camera video once it's created
