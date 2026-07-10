@@ -21,29 +21,31 @@
       padding: 10px;
       font-family:'Fredoka', sans-serif;
       color: #5B3A29;
-      z-index: 10;
+      z-index: 9999;
     }
 
     #dishBar {
       position: fixed;
-      bottom: 0; left: 0; right: 0;
+      top: 90px; left: 10px;
       display: none;
-      gap: 6px;
-      padding: 10px;
-      background: rgba(251,239,221,0.95);
-      z-index: 10;
-      overflow-x: auto;
-      white-space: nowrap;
+      flex-direction: column;
+      gap: 8px;
+      padding: 8px;
+      background: rgba(251,239,221,0.85);
+      border-radius: 16px;
+      z-index: 9999;
+      max-height: 55vh;
+      overflow-y: auto;
     }
     #dishBar button {
       font-family:'Fredoka', sans-serif;
-      font-size: 0.82em;
+      font-size: 0.78em;
       border: 2px solid #D8B48C;
       background: #FFF8ED;
       color: #5B3A29;
-      border-radius: 20px;
-      padding: 7px 13px;
-      margin-right: 6px;
+      border-radius: 16px;
+      padding: 8px 10px;
+      white-space: nowrap;
     }
     #dishBar button.active {
       background: #D1495B;
@@ -63,7 +65,7 @@
       align-items: center;
       justify-content: center;
       font-size: 1.1em;
-      z-index: 10;
+      z-index: 9999;
       box-shadow: 0 2px 6px rgba(0,0,0,0.15);
     }
 
@@ -76,7 +78,7 @@
       display: none;
       background: #FBEFDD;
       border-radius: 22px 22px 0 0;
-      z-index: 11;
+      z-index: 9999;
       padding: 14px 16px 90px;
       box-shadow: 0 -4px 20px rgba(0,0,0,0.15);
     }
