@@ -7,287 +7,216 @@
   <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; }
-    html, body { margin: 0; font-family:'Nunito', sans-serif; background:#FBEFDD; overflow:hidden; }
+    html, body { margin: 0; font-family:'Inter', sans-serif; background:#0a0a0a; overflow:hidden; }
 
-    /* hide unwanted native/aframe UI */
     .a-enter-vr, .a-enter-ar, .a-orientation-modal { display: none !important; }
     video::-webkit-media-controls,
     video::-internal-media-controls-overlay-cast-button { display: none !important; }
+    a-scene { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 0; }
 
-    /* ---------- HEADER ---------- */
-    #header {
+    #topBar {
       position: fixed;
       top: 0; left: 0; right: 0;
       z-index: 9999;
-      background: #FBEFDD;
-      padding: 14px 16px 10px;
-      text-align: center;
-    }
-    #header .row {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      padding: 18px 18px 0;
     }
-    .circle-btn {
-      width: 40px; height: 40px;
+    .icon-btn {
+      width: 38px; height: 38px;
       border-radius: 50%;
-      background: #F3AEB8;
+      background: rgba(255,255,255,0.12);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.25);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.2em;
-      color: white;
-      flex-shrink: 0;
+      color: #fff;
+      font-size: 1em;
     }
-    #header h1 {
-      font-family: 'Fredoka', sans-serif;
-      font-size: 1.5em;
-      margin: 0;
-      color: #3B2318;
-    }
-    #header .subtitle {
-      font-size: 0.82em;
-      color: #8A6A56;
-      font-weight: 700;
-      margin-top: 2px;
-    }
-
-    /* ---------- AR FRAME AREA ---------- */
-    #badge3d {
-      position: fixed;
-      z-index: 9998;
-      top: 100px; right: 20px;
-      background: rgba(255,255,255,0.92);
-      border-radius: 50%;
-      width: 42px; height: 42px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.75em;
-      font-weight: 800;
-      color: #5B3A29;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    #brand {
+      color: #fff;
+      font-size: 0.72em;
+      letter-spacing: 3px;
+      font-weight: 600;
+      text-transform: uppercase;
+      opacity: 0.85;
     }
 
     #scanHint {
       position: fixed;
-      top: 45%;
+      top: 46%;
       left: 30px; right: 30px;
       text-align: center;
       z-index: 6;
-      font-family: 'Fredoka', sans-serif;
-      color: #5B3A29;
-      background: rgba(255,255,255,0.9);
-      padding: 12px;
-      border-radius: 14px;
+      color: #fff;
+      font-weight: 600;
+      letter-spacing: 1px;
+      font-size: 0.9em;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.6);
     }
 
-    /* dot indicators */
+    /* ---------- CALLOUTS ---------- */
+    .callout {
+      position: fixed;
+      z-index: 9999;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity .5s ease, transform .5s ease;
+      pointer-events: none;
+    }
+    .callout.show { opacity: 1; transform: translateY(0); }
+
+    .glass {
+      background: rgba(20,20,20,0.55);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 10px;
+      padding: 10px 14px;
+      color: #fff;
+    }
+
+    /* name callout - top left */
+    #calloutName {
+      top: 100px; left: 20px;
+      max-width: 60%;
+    }
+    #calloutName .label {
+      font-size: 0.62em;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      opacity: 0.6;
+      margin-bottom: 2px;
+    }
+    #calloutName .value {
+      font-size: 1.15em;
+      font-weight: 700;
+    }
+    #calloutName .line {
+      position: absolute;
+      top: 50%; left: 100%;
+      width: 60px; height: 1px;
+      background: rgba(255,255,255,0.5);
+    }
+    #calloutName .dot {
+      position: absolute;
+      top: 50%; left: calc(100% + 60px);
+      width: 6px; height: 6px;
+      margin-top: -3px;
+      border-radius: 50%;
+      background: #fff;
+    }
+
+    /* price callout - bottom left */
+    #calloutPrice {
+      bottom: 130px; left: 20px;
+    }
+    #calloutPrice .value {
+      font-size: 1.4em;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+    #calloutPrice .label {
+      font-size: 0.62em;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      opacity: 0.6;
+    }
+
+    /* nutrition callout - right side */
+    #calloutNutri {
+      top: 130px; right: 16px;
+      width: 128px;
+    }
+    #calloutNutri .label {
+      font-size: 0.6em;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      opacity: 0.6;
+      margin-bottom: 6px;
+    }
+    #calloutNutri .n-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74em;
+      padding: 3px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+    }
+    #calloutNutri .n-row:last-child { border-bottom: none; }
+    #calloutNutri .n-row span:first-child { opacity: 0.6; }
+    #calloutNutri .n-row span:last-child { font-weight: 700; }
+
+    /* description callout - bottom */
+    #calloutDesc {
+      bottom: 60px; left: 20px; right: 20px;
+    }
+    #calloutDesc .value {
+      font-size: 0.78em;
+      line-height: 1.4;
+      opacity: 0.85;
+      font-weight: 500;
+    }
+
+    /* dots */
     #dots {
       position: fixed;
       z-index: 9999;
-      bottom: 18px;
+      bottom: 16px;
       left: 0; right: 0;
       display: none;
       justify-content: center;
-      gap: 8px;
+      gap: 6px;
     }
     #dots .dot {
-      width: 10px; height: 10px;
+      width: 5px; height: 5px;
       border-radius: 50%;
-      background: #E3C9A6;
+      background: rgba(255,255,255,0.35);
     }
     #dots .dot.active {
-      background: #D1495B;
-      width: 22px;
-      border-radius: 6px;
-    }
-    #swipeHint {
-      position: fixed;
-      bottom: 44px;
-      left: 0; right: 0;
-      text-align: center;
-      font-size: 0.72em;
-      color: #A98A6F;
-      display: none;
-      z-index: 9999;
-    }
-
-    /* ---------- INFO POPUP ---------- */
-    #popupBackdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(59,35,24,0.35);
-      z-index: 9998;
-      display: none;
-    }
-    #popupBackdrop.active { display: block; }
-
-    #infoPanel {
-      position: fixed;
-      top: 50%; left: 50%;
-      transform: translate(-50%, -50%);
-      width: 92%;
-      max-width: 480px;
-      max-height: 78vh;
-      overflow-y: auto;
-      display: none;
-      background: #FBEFDD;
-      border-radius: 22px;
-      z-index: 9999;
-      padding: 16px 18px 20px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.25);
-    }
-    #infoPanel.active { display: block; }
-
-    #closePopup {
-      position: absolute;
-      top: 10px; right: 12px;
-      width: 30px; height: 30px;
-      border-radius: 50%;
-      background: #F3AEB8;
-      color: white;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: 0.9em;
-    }
-
-    .ribbon {
-      background: linear-gradient(90deg, #F3AEB8, #F6C6CE);
-      border-radius: 12px;
-      padding: 9px 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 6px;
-    }
-    .ribbon h2 {
-      font-family:'Fredoka', sans-serif;
-      font-size: 1.15em;
-      margin: 0;
-      color: #3B2318;
-    }
-    .ribbon .price {
-      background: #FFF3D6;
-      border-radius: 20px;
-      padding: 4px 12px;
-      font-weight: 900;
-      color: #A9331F;
-      font-size: 0.95em;
-      white-space: nowrap;
-    }
-
-    .desc {
-      font-size: 0.85em;
-      font-weight: 700;
-      color: #5B3A29;
-      margin: 0 2px 10px;
-      line-height: 1.35;
-    }
-
-    .section-title {
-      font-family:'Fredoka', sans-serif;
-      font-weight: 600;
-      font-size: 0.88em;
-      color: #3B2318;
-      background: #F6D9C4;
-      border-radius: 8px;
-      padding: 5px 10px;
-      margin-bottom: 5px;
-    }
-
-    .nutri-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 2px;
-      background: #FFF8ED;
-      border-radius: 10px;
-      padding: 8px 2px;
-      margin-bottom: 8px;
-      text-align: center;
-    }
-    .nutri-grid div { font-size: 0.68em; color: #3B2318; font-weight: 700; }
-    .nutri-grid .emoji { font-size: 1.15em; display:block; margin-bottom: 1px; }
-    .nutri-grid b { display:block; font-size: 0.85em; font-weight: 900; color: #3B2318; margin-top: 1px; }
-
-    .more-details {
-      background: #FFF8ED;
-      border-radius: 10px;
-      padding: 8px 12px;
-      font-size: 0.8em;
-      font-weight: 700;
-      color: #3B2318;
-      position: relative;
-    }
-    .more-details .row {
-      display: flex;
-      justify-content: space-between;
-      padding: 5px 0;
-      border-bottom: 1px dashed #E3C9A6;
-    }
-    .more-details .row:last-child { border-bottom: none; }
-    .more-details .label { color: #A9805F; font-weight: 700; }
-    .teddy {
-      position: absolute;
-      bottom: -60px; left: -50px;
-      width: 272px;
-      height: auto;
-      transform: rotate(-8deg);
-      z-index: 2;
-      pointer-events: none;
-    }
-    .tape {
-      position: absolute;
-      top: -60px; right: -40px;
-      width: 328px;
-      height: auto;
-      transform: rotate(18deg);
-      z-index: 2;
-      pointer-events: none;
+      background: #fff;
+      width: 16px;
+      border-radius: 3px;
     }
   </style>
 </head>
 <body>
 
-  <div id="header">
-    <div class="row">
-      <div class="circle-btn">←</div>
-      <div>
-        <h1>✨ Menu Details ✨</h1>
-        <div class="subtitle">Drag up/down to rotate the dish!</div>
-      </div>
-      <div class="circle-btn">♥</div>
-    </div>
+  <div id="topBar">
+    <div class="icon-btn">←</div>
+    <div id="brand">Oishii · AR Menu</div>
+    <div class="icon-btn">♡</div>
   </div>
 
-  <div id="badge3d">🔄3D</div>
-  <div id="scanHint">Point your camera at the menu 🍡</div>
+  <div id="scanHint">Point your camera at the menu</div>
+
+  <div id="calloutName" class="callout glass">
+    <div class="label">Dish</div>
+    <div class="value" id="dishName"></div>
+    <div class="line"></div>
+    <div class="dot"></div>
+  </div>
+
+  <div id="calloutPrice" class="callout glass">
+    <div class="label">Price</div>
+    <div class="value" id="dishPrice"></div>
+  </div>
+
+  <div id="calloutNutri" class="callout glass">
+    <div class="label">Nutrition / serving</div>
+    <div id="nutriRows"></div>
+  </div>
+
+  <div id="calloutDesc" class="callout glass">
+    <div class="value" id="dishDesc"></div>
+  </div>
+
   <div id="dots"></div>
-  <div id="swipeHint">⟵ swipe to see other dishes ⟶</div>
-
-  <div id="popupBackdrop"></div>
-  <div id="infoPanel">
-    <div id="closePopup">✕</div>
-    <div class="ribbon">
-      <h2 id="dishName"></h2>
-      <span class="price" id="dishPrice"></span>
-    </div>
-    <p class="desc" id="dishDesc"></p>
-
-    <div class="section-title">Nutritional Information (per serving)</div>
-    <div class="nutri-grid" id="nutriGrid"></div>
-
-    <div class="section-title">More Details</div>
-    <div class="more-details" id="moreDetails">
-      <img class="teddy" src="images/teddy.png" alt="">
-      <img class="tape" src="images/tape.png" alt="">
-    </div>
-  </div>
 
   <a-scene
     mindar-image="imageTargetSrc: targets.mind;"
@@ -295,7 +224,6 @@
     renderer="colorManagement: true, physicallyCorrectLights"
     vr-mode-ui="enabled: false"
     device-orientation-permission-ui="enabled: false"
-    embedded
   >
     <a-assets>
       <a-asset-item id="cakeModel" src="models/Strawberry_Cake.glb"></a-asset-item>
@@ -308,68 +236,55 @@
     <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
 
     <a-entity id="target" mindar-image-target="targetIndex: 0">
-      <a-entity id="model-0" rotate-target visible="true">
+      <a-entity id="model-0" visible="true">
         <a-gltf-model src="#cakeModel" position="0 0 0.1" scale="0.1 0.1 0.1"></a-gltf-model>
       </a-entity>
-      <a-entity id="model-1" rotate-target visible="false">
+      <a-entity id="model-1" visible="false">
         <a-gltf-model src="#ramenModel" position="0 0 0.1" scale="0.1 0.1 0.1"></a-gltf-model>
       </a-entity>
-      <a-entity id="model-2" rotate-target visible="false">
-        <a-gltf-model src="#burgerModel" position="0 0 0.1" scale="1.5 1.5 1.5"></a-gltf-model>
+      <a-entity id="model-2" visible="false">
+        <a-gltf-model src="#burgerModel" position="0 0 0.1" scale="2.5 2.5 2.5"></a-gltf-model>
       </a-entity>
-      <a-entity id="model-3" rotate-target visible="false">
+      <a-entity id="model-3" visible="false">
         <a-gltf-model src="#dimsumModel" position="0 0 0.1" scale="0.1 0.1 0.1"></a-gltf-model>
       </a-entity>
-      <a-entity id="model-4" rotate-target visible="false">
-        <a-gltf-model src="#sushiModel" position="0 0 0.1" scale="1.5 1.5 1.5"></a-gltf-model>
+      <a-entity id="model-4" visible="false">
+        <a-gltf-model src="#sushiModel" position="0 0 0.1" scale="2.5 2.5 2.5"></a-gltf-model>
       </a-entity>
     </a-entity>
   </a-scene>
 
   <script>
-    // ---- component just to allow rotation attribute updates ----
-    AFRAME.registerComponent('rotate-target', {
-      init: function () {
-        this.rotX = 0;
-      }
-    });
-
     const dishes = [
       {
         name: "Strawberry Choco Cake", price: "₹120",
         desc: "Moist chocolate sponge layered with strawberry mousse, fresh berries & creamy delight.",
-        nutri: { cal: "320 kcal", carbs: "42 g", protein: "4 g", fat: "14 g", sugar: "28 g" },
-        details: { serving: "1 Slice (120g)", allergens: "Wheat, Milk, Egg, Soy", pair: "Hot Coffee / Cold Milk", available: "All Day" }
+        nutri: { Calories: "320 kcal", Carbs: "42 g", Protein: "4 g", Fat: "14 g", Sugar: "28 g" }
       },
       {
         name: "Steamy Ramen", price: "₹180",
         desc: "Rich savory broth with soft noodles, soy egg, chashu pork & fresh vegetables.",
-        nutri: { cal: "450 kcal", carbs: "55 g", protein: "18 g", fat: "16 g", sugar: "4 g" },
-        details: { serving: "1 Bowl (400g)", allergens: "Wheat, Egg, Soy", pair: "Green Tea", available: "All Day" }
+        nutri: { Calories: "450 kcal", Carbs: "55 g", Protein: "18 g", Fat: "16 g", Sugar: "4 g" }
       },
       {
         name: "Classic Burger Meal", price: "₹150",
         desc: "Juicy veg/chicken burger with fresh veggies, cheese & crispy fries.",
-        nutri: { cal: "650 kcal", carbs: "55 g", protein: "28 g", fat: "35 g", sugar: "6 g" },
-        details: { serving: "1 Meal (350g)", allergens: "Wheat, Milk, Egg", pair: "Cola / Milkshake", available: "All Day" }
+        nutri: { Calories: "650 kcal", Carbs: "55 g", Protein: "28 g", Fat: "35 g", Sugar: "6 g" }
       },
       {
         name: "Dim Sum (6 pcs)", price: "₹110",
         desc: "Soft & juicy steamed buns with a savory filling, served warm.",
-        nutri: { cal: "300 kcal", carbs: "30 g", protein: "12 g", fat: "12 g", sugar: "3 g" },
-        details: { serving: "6 pcs (180g)", allergens: "Wheat, Soy", pair: "Chili Oil / Green Tea", available: "All Day" }
+        nutri: { Calories: "300 kcal", Carbs: "30 g", Protein: "12 g", Fat: "12 g", Sugar: "3 g" }
       },
       {
         name: "Sushi Set (3 pcs)", price: "₹160",
         desc: "2 Salmon Nigiri + 1 Cucumber Maki, freshly made with premium rice.",
-        nutri: { cal: "180 kcal", carbs: "25 g", protein: "10 g", fat: "4 g", sugar: "2 g" },
-        details: { serving: "3 pcs (150g)", allergens: "Fish, Soy", pair: "Soy Sauce / Wasabi", available: "All Day" }
+        nutri: { Calories: "180 kcal", Carbs: "25 g", Protein: "10 g", Fat: "4 g", Sugar: "2 g" }
       }
     ];
 
     let currentIndex = 0;
 
-    // build dots
     const dotsWrap = document.getElementById('dots');
     dishes.forEach((_, i) => {
       const d = document.createElement('div');
@@ -378,30 +293,29 @@
     });
 
     function renderNutri(n) {
-      document.getElementById('nutriGrid').innerHTML = `
-        <div><span class="emoji">🔥</span>Calories<b>${n.cal}</b></div>
-        <div><span class="emoji">🌾</span>Carbs<b>${n.carbs}</b></div>
-        <div><span class="emoji">💧</span>Protein<b>${n.protein}</b></div>
-        <div><span class="emoji">🥑</span>Fat<b>${n.fat}</b></div>
-        <div><span class="emoji">🍬</span>Sugar<b>${n.sugar}</b></div>
-      `;
+      const rows = document.getElementById('nutriRows');
+      rows.innerHTML = Object.entries(n).map(([k, v]) =>
+        `<div class="n-row"><span>${k}</span><span>${v}</span></div>`
+      ).join('');
     }
 
-    function renderDetails(d) {
-      document.getElementById('moreDetails').innerHTML = `
-        <img class="teddy" src="images/teddy.png" alt="">
-        <img class="tape" src="images/tape.png" alt="">
-        <div class="row"><span class="label">Serving Size</span><span>${d.serving}</span></div>
-        <div class="row"><span class="label">Allergens</span><span>${d.allergens}</span></div>
-        <div class="row"><span class="label">Best Enjoyed With</span><span>${d.pair}</span></div>
-        <div class="row"><span class="label">Available</span><span>${d.available}</span></div>
-      `;
+    function hideCallouts() {
+      document.querySelectorAll('.callout').forEach(c => c.classList.remove('show'));
+    }
+
+    function revealCalloutsStaggered() {
+      hideCallouts();
+      const order = ['calloutName', 'calloutPrice', 'calloutNutri', 'calloutDesc'];
+      order.forEach((id, i) => {
+        setTimeout(() => {
+          document.getElementById(id).classList.add('show');
+        }, i * 260);
+      });
     }
 
     function showDish(i) {
       for (let j = 0; j < 5; j++) {
         document.getElementById('model-' + j).setAttribute('visible', j === i);
-        document.getElementById('model-' + j).setAttribute('rotation', '0 0 0');
       }
       document.querySelectorAll('#dots .dot').forEach((d, idx) => {
         d.classList.toggle('active', idx === i);
@@ -412,93 +326,409 @@
       document.getElementById('dishPrice').textContent = dish.price;
       document.getElementById('dishDesc').textContent = dish.desc;
       renderNutri(dish.nutri);
-      renderDetails(dish.details);
       currentIndex = i;
+      revealCalloutsStaggered();
     }
 
-    // ---- swipe (change dish) + vertical drag (rotate model) on full screen ----
-    let startX = 0, startY = 0, dragging = false, mode = null;
-    let rotX = 0;
-
-    function dragStart(x, y) {
-      dragging = true; mode = null; startX = x; startY = y;
-    }
-    function dragMove(x, y) {
-      if (!dragging) return;
-      const dx = x - startX;
-      const dy = y - startY;
-      if (mode === null && (Math.abs(dx) > 12 || Math.abs(dy) > 12)) {
-        mode = Math.abs(dx) > Math.abs(dy) ? 'swipe' : 'rotate';
-      }
-      if (mode === 'rotate') {
-        rotX += (y - startY) * 0.4;
-        startY = y;
-        const activeModel = document.getElementById('model-' + currentIndex);
-        activeModel.setAttribute('rotation', `${rotX} 0 0`);
-      }
-    }
-    function dragEnd(x, y) {
-      if (mode === 'swipe') {
-        const dx = x - startX;
-        if (dx < -40 && currentIndex < dishes.length - 1) showDish(currentIndex + 1);
-        else if (dx > 40 && currentIndex > 0) showDish(currentIndex - 1);
-      }
-      dragging = false; mode = null; rotX = 0;
-    }
-
-    function isInsidePopup(target) {
-      const panel = document.getElementById('infoPanel');
-      return panel.contains(target);
-    }
-
+    // swipe to change dish (full screen)
+    let startX = 0, startY = 0, dragging = false;
     document.addEventListener('touchstart', e => {
-      if (isInsidePopup(e.target)) return;
-      dragStart(e.touches[0].clientX, e.touches[0].clientY);
+      dragging = true; startX = e.touches[0].clientX; startY = e.touches[0].clientY;
     });
-    document.addEventListener('touchmove', e => {
-      if (isInsidePopup(e.target)) return;
-      dragMove(e.touches[0].clientX, e.touches[0].clientY);
-      e.preventDefault();
-    }, { passive: false });
     document.addEventListener('touchend', e => {
-      if (isInsidePopup(e.target)) return;
-      dragEnd(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
-    });
-
-    document.addEventListener('mousedown', e => {
-      if (isInsidePopup(e.target)) return;
-      dragStart(e.clientX, e.clientY);
-    });
-    window.addEventListener('mousemove', e => dragMove(e.clientX, e.clientY));
-    window.addEventListener('mouseup', e => dragEnd(e.clientX, e.clientY));
-
-    document.getElementById('closePopup').addEventListener('click', () => {
-      document.getElementById('infoPanel').classList.remove('active');
-      document.getElementById('popupBackdrop').classList.remove('active');
-    });
-    document.getElementById('popupBackdrop').addEventListener('click', () => {
-      document.getElementById('infoPanel').classList.remove('active');
-      document.getElementById('popupBackdrop').classList.remove('active');
+      if (!dragging) return;
+      dragging = false;
+      const dx = e.changedTouches[0].clientX - startX;
+      const dy = e.changedTouches[0].clientY - startY;
+      if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 50) {
+        if (dx < 0 && currentIndex < dishes.length - 1) showDish(currentIndex + 1);
+        else if (dx > 0 && currentIndex > 0) showDish(currentIndex - 1);
+      }
     });
 
     const target = document.getElementById('target');
     target.addEventListener('targetFound', () => {
       document.getElementById('scanHint').style.display = 'none';
       document.getElementById('dots').style.display = 'flex';
-      document.getElementById('swipeHint').style.display = 'block';
-      document.getElementById('infoPanel').classList.add('active');
-      document.getElementById('popupBackdrop').classList.add('active');
       showDish(currentIndex);
     });
     target.addEventListener('targetLost', () => {
       document.getElementById('scanHint').style.display = 'block';
       document.getElementById('dots').style.display = 'none';
-      document.getElementById('swipeHint').style.display = 'none';
-      document.getElementById('infoPanel').classList.remove('active');
-      document.getElementById('popupBackdrop').classList.remove('active');
+      hideCallouts();
     });
 
-    // disable picture-in-picture icon on the camera video once it's created
+    const observer = new MutationObserver(() => {
+      document.querySelectorAll('video').forEach(v => {
+        v.disablePictureInPicture = true;
+        v.setAttribute('disablepictureinpicture', 'true');
+        v.setAttribute('controlslist', 'nodownload noplaybackrate nofullscreen');
+      });
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+  </script>
+
+</body>
+</html><!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AR Menu</title>
+  <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; font-family:'Inter', sans-serif; background:#0a0a0a; overflow:hidden; }
+
+    .a-enter-vr, .a-enter-ar, .a-orientation-modal { display: none !important; }
+    video::-webkit-media-controls,
+    video::-internal-media-controls-overlay-cast-button { display: none !important; }
+    a-scene { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 0; }
+
+    #topBar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 18px 0;
+    }
+    .icon-btn {
+      width: 38px; height: 38px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.12);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 1em;
+    }
+    #brand {
+      color: #fff;
+      font-size: 0.72em;
+      letter-spacing: 3px;
+      font-weight: 600;
+      text-transform: uppercase;
+      opacity: 0.85;
+    }
+
+    #scanHint {
+      position: fixed;
+      top: 46%;
+      left: 30px; right: 30px;
+      text-align: center;
+      z-index: 6;
+      color: #fff;
+      font-weight: 600;
+      letter-spacing: 1px;
+      font-size: 0.9em;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.6);
+    }
+
+    /* ---------- CALLOUTS ---------- */
+    .callout {
+      position: fixed;
+      z-index: 9999;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity .5s ease, transform .5s ease;
+      pointer-events: none;
+    }
+    .callout.show { opacity: 1; transform: translateY(0); }
+
+    .glass {
+      background: rgba(20,20,20,0.55);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 10px;
+      padding: 10px 14px;
+      color: #fff;
+    }
+
+    /* name callout - top left */
+    #calloutName {
+      top: 100px; left: 20px;
+      max-width: 60%;
+    }
+    #calloutName .label {
+      font-size: 0.62em;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      opacity: 0.6;
+      margin-bottom: 2px;
+    }
+    #calloutName .value {
+      font-size: 1.15em;
+      font-weight: 700;
+    }
+    #calloutName .line {
+      position: absolute;
+      top: 50%; left: 100%;
+      width: 60px; height: 1px;
+      background: rgba(255,255,255,0.5);
+    }
+    #calloutName .dot {
+      position: absolute;
+      top: 50%; left: calc(100% + 60px);
+      width: 6px; height: 6px;
+      margin-top: -3px;
+      border-radius: 50%;
+      background: #fff;
+    }
+
+    /* price callout - bottom left */
+    #calloutPrice {
+      bottom: 130px; left: 20px;
+    }
+    #calloutPrice .value {
+      font-size: 1.4em;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+    #calloutPrice .label {
+      font-size: 0.62em;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      opacity: 0.6;
+    }
+
+    /* nutrition callout - right side */
+    #calloutNutri {
+      top: 130px; right: 16px;
+      width: 128px;
+    }
+    #calloutNutri .label {
+      font-size: 0.6em;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      opacity: 0.6;
+      margin-bottom: 6px;
+    }
+    #calloutNutri .n-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74em;
+      padding: 3px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+    }
+    #calloutNutri .n-row:last-child { border-bottom: none; }
+    #calloutNutri .n-row span:first-child { opacity: 0.6; }
+    #calloutNutri .n-row span:last-child { font-weight: 700; }
+
+    /* description callout - bottom */
+    #calloutDesc {
+      bottom: 60px; left: 20px; right: 20px;
+    }
+    #calloutDesc .value {
+      font-size: 0.78em;
+      line-height: 1.4;
+      opacity: 0.85;
+      font-weight: 500;
+    }
+
+    /* dots */
+    #dots {
+      position: fixed;
+      z-index: 9999;
+      bottom: 16px;
+      left: 0; right: 0;
+      display: none;
+      justify-content: center;
+      gap: 6px;
+    }
+    #dots .dot {
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.35);
+    }
+    #dots .dot.active {
+      background: #fff;
+      width: 16px;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="topBar">
+    <div class="icon-btn">←</div>
+    <div id="brand">Oishii · AR Menu</div>
+    <div class="icon-btn">♡</div>
+  </div>
+
+  <div id="scanHint">Point your camera at the menu</div>
+
+  <div id="calloutName" class="callout glass">
+    <div class="label">Dish</div>
+    <div class="value" id="dishName"></div>
+    <div class="line"></div>
+    <div class="dot"></div>
+  </div>
+
+  <div id="calloutPrice" class="callout glass">
+    <div class="label">Price</div>
+    <div class="value" id="dishPrice"></div>
+  </div>
+
+  <div id="calloutNutri" class="callout glass">
+    <div class="label">Nutrition / serving</div>
+    <div id="nutriRows"></div>
+  </div>
+
+  <div id="calloutDesc" class="callout glass">
+    <div class="value" id="dishDesc"></div>
+  </div>
+
+  <div id="dots"></div>
+
+  <a-scene
+    mindar-image="imageTargetSrc: targets.mind;"
+    color-space="sRGB"
+    renderer="colorManagement: true, physicallyCorrectLights"
+    vr-mode-ui="enabled: false"
+    device-orientation-permission-ui="enabled: false"
+  >
+    <a-assets>
+      <a-asset-item id="cakeModel" src="models/Strawberry_Cake.glb"></a-asset-item>
+      <a-asset-item id="ramenModel" src="models/Ramen.glb"></a-asset-item>
+      <a-asset-item id="burgerModel" src="models/burger.glb"></a-asset-item>
+      <a-asset-item id="dimsumModel" src="models/Dim_Sum.glb"></a-asset-item>
+      <a-asset-item id="sushiModel" src="models/Sushi.glb"></a-asset-item>
+    </a-assets>
+
+    <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+
+    <a-entity id="target" mindar-image-target="targetIndex: 0">
+      <a-entity id="model-0" visible="true">
+        <a-gltf-model src="#cakeModel" position="0 0 0.1" scale="0.1 0.1 0.1"></a-gltf-model>
+      </a-entity>
+      <a-entity id="model-1" visible="false">
+        <a-gltf-model src="#ramenModel" position="0 0 0.1" scale="0.1 0.1 0.1"></a-gltf-model>
+      </a-entity>
+      <a-entity id="model-2" visible="false">
+        <a-gltf-model src="#burgerModel" position="0 0 0.1" scale="2.5 2.5 2.5"></a-gltf-model>
+      </a-entity>
+      <a-entity id="model-3" visible="false">
+        <a-gltf-model src="#dimsumModel" position="0 0 0.1" scale="0.1 0.1 0.1"></a-gltf-model>
+      </a-entity>
+      <a-entity id="model-4" visible="false">
+        <a-gltf-model src="#sushiModel" position="0 0 0.1" scale="2.5 2.5 2.5"></a-gltf-model>
+      </a-entity>
+    </a-entity>
+  </a-scene>
+
+  <script>
+    const dishes = [
+      {
+        name: "Strawberry Choco Cake", price: "₹120",
+        desc: "Moist chocolate sponge layered with strawberry mousse, fresh berries & creamy delight.",
+        nutri: { Calories: "320 kcal", Carbs: "42 g", Protein: "4 g", Fat: "14 g", Sugar: "28 g" }
+      },
+      {
+        name: "Steamy Ramen", price: "₹180",
+        desc: "Rich savory broth with soft noodles, soy egg, chashu pork & fresh vegetables.",
+        nutri: { Calories: "450 kcal", Carbs: "55 g", Protein: "18 g", Fat: "16 g", Sugar: "4 g" }
+      },
+      {
+        name: "Classic Burger Meal", price: "₹150",
+        desc: "Juicy veg/chicken burger with fresh veggies, cheese & crispy fries.",
+        nutri: { Calories: "650 kcal", Carbs: "55 g", Protein: "28 g", Fat: "35 g", Sugar: "6 g" }
+      },
+      {
+        name: "Dim Sum (6 pcs)", price: "₹110",
+        desc: "Soft & juicy steamed buns with a savory filling, served warm.",
+        nutri: { Calories: "300 kcal", Carbs: "30 g", Protein: "12 g", Fat: "12 g", Sugar: "3 g" }
+      },
+      {
+        name: "Sushi Set (3 pcs)", price: "₹160",
+        desc: "2 Salmon Nigiri + 1 Cucumber Maki, freshly made with premium rice.",
+        nutri: { Calories: "180 kcal", Carbs: "25 g", Protein: "10 g", Fat: "4 g", Sugar: "2 g" }
+      }
+    ];
+
+    let currentIndex = 0;
+
+    const dotsWrap = document.getElementById('dots');
+    dishes.forEach((_, i) => {
+      const d = document.createElement('div');
+      d.className = 'dot' + (i === 0 ? ' active' : '');
+      dotsWrap.appendChild(d);
+    });
+
+    function renderNutri(n) {
+      const rows = document.getElementById('nutriRows');
+      rows.innerHTML = Object.entries(n).map(([k, v]) =>
+        `<div class="n-row"><span>${k}</span><span>${v}</span></div>`
+      ).join('');
+    }
+
+    function hideCallouts() {
+      document.querySelectorAll('.callout').forEach(c => c.classList.remove('show'));
+    }
+
+    function revealCalloutsStaggered() {
+      hideCallouts();
+      const order = ['calloutName', 'calloutPrice', 'calloutNutri', 'calloutDesc'];
+      order.forEach((id, i) => {
+        setTimeout(() => {
+          document.getElementById(id).classList.add('show');
+        }, i * 260);
+      });
+    }
+
+    function showDish(i) {
+      for (let j = 0; j < 5; j++) {
+        document.getElementById('model-' + j).setAttribute('visible', j === i);
+      }
+      document.querySelectorAll('#dots .dot').forEach((d, idx) => {
+        d.classList.toggle('active', idx === i);
+      });
+
+      const dish = dishes[i];
+      document.getElementById('dishName').textContent = dish.name;
+      document.getElementById('dishPrice').textContent = dish.price;
+      document.getElementById('dishDesc').textContent = dish.desc;
+      renderNutri(dish.nutri);
+      currentIndex = i;
+      revealCalloutsStaggered();
+    }
+
+    // swipe to change dish (full screen)
+    let startX = 0, startY = 0, dragging = false;
+    document.addEventListener('touchstart', e => {
+      dragging = true; startX = e.touches[0].clientX; startY = e.touches[0].clientY;
+    });
+    document.addEventListener('touchend', e => {
+      if (!dragging) return;
+      dragging = false;
+      const dx = e.changedTouches[0].clientX - startX;
+      const dy = e.changedTouches[0].clientY - startY;
+      if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 50) {
+        if (dx < 0 && currentIndex < dishes.length - 1) showDish(currentIndex + 1);
+        else if (dx > 0 && currentIndex > 0) showDish(currentIndex - 1);
+      }
+    });
+
+    const target = document.getElementById('target');
+    target.addEventListener('targetFound', () => {
+      document.getElementById('scanHint').style.display = 'none';
+      document.getElementById('dots').style.display = 'flex';
+      showDish(currentIndex);
+    });
+    target.addEventListener('targetLost', () => {
+      document.getElementById('scanHint').style.display = 'block';
+      document.getElementById('dots').style.display = 'none';
+      hideCallouts();
+    });
+
     const observer = new MutationObserver(() => {
       document.querySelectorAll('video').forEach(v => {
         v.disablePictureInPicture = true;
