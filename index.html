@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AR Menu</title>
+  <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family:'Nunito', sans-serif; }
+
+    #scanHint {
+      position: fixed;
+      top: 20px; left: 20px; right: 20px;
+      text-align: center;
+      background: rgba(255,248,237,0.92);
+      border-radius: 14px;
+      padding: 10px;
+      font-family:'Fredoka', sans-serif;
+      color: #5B3A29;
+      z-index: 10;
+    }
+
+    #dishBar {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      display: none;
+      gap: 6px;
+      padding: 10px;
+      background: rgba(251,239,221,0.95);
+      z-index: 10;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+    #dishBar button {
+      font-family:'Fredoka', sans-serif;
+      font-size: 0.82em;
+      border: 2px solid #D8B48C;
+      background: #FFF8ED;
+      color: #5B3A29;
+      border-radius: 20px;
+      padding: 7px 13px;
+      margin-right: 6px;
+    }
+    #dishBar button.active {
+      background: #D1495B;
+      color: white;
+      border-color: #D1495B;
+    }
+
+    /* rotate hint chip */
+    #rotateHint {
+      position: fixed;
+      top: 72px;
+      right: 16px;
+      display: none;
+      background: rgba(255,255,255,0.9);
+      border-radius: 50%;
+      width: 40px; height: 40px;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1em;
+      z-index: 10;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    }
+
+    /* sliding info panel */
+    #infoPanel {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      max-height: 46vh;
+      overflow-y: auto;
+      display: none;
+      background: #FBEFDD;
+      border-radius: 22px 22px 0 0;
+      z-index: 11;
+      padding: 14px 16px 90px;
+      box-shadow: 0 -4px 20px rgba(0,0,0,0.15);
+    }
+    #infoPanel.active { display: block; }
+
+    .ribbon {
+      background: linear-gradient(90deg, #F3AEB8, #F6C6CE);
+      border-radius: 14px;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .ribbon h2 {
+      font-family:'Fredoka', sans-serif;
+      font-size: 1.15em;
+      margin: 0;
+      color: #5B3A29;
+    }
+    .ribbon .price {
+      background: #FFF3D6;
+      border-radius: 20px;
+      padding: 4px 12px;
+      font-weight: 800;
+      color: #B5432F;
+      font-size: 0.95em;
+      white-space: nowrap;
+    }
+
+    .desc {
+      font-size: 0.88em;
+      color: #8A6A56;
+      margin: 0 2px 12px;
+      line-height: 1.4;
+    }
+
+    .section-title {
+      font-family:'Fredoka', sans-serif;
+      font-size: 0.95em;
+      color: #5B3A29;
+      background: #F6D9C4;
+      border-radius: 10px;
+      padding: 7px 10px;
+      margin-bottom: 6px;
+    }
+
+    .nutri-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      background: #FFF8ED;
+      border-radius: 12px;
+      padding: 10px 4px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+    .nutri-grid div { font-size: 0.72em; color: #5B3A29; }
+    .nutri-grid .emoji { font-size: 1.1em; display:block; }
+    .nutri-grid b { display:block; font-size: 0.85em; }
+
+    .more-details {
+      background: #FFF8ED;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.82em;
+      color: #5B3A29;
+    }
+    .more-details .row {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      border-bottom: 1px dashed #E3C9A6;
+    }
+    .more-details .row:last-child { border-bottom: none; }
+    .more-details .label { color: #A98A6F; }
+
+    .drag-handle {
+      width: 40px; height: 5px;
+      background: #D8B48C;
+      border-radius: 3px;
+      margin: 0 auto 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="scanHint">Point your camera at the menu 🍡</div>
+  <div id="rotateHint">🔄</div>
+
+  <div id="dishBar">
+    <button data-i="0" class="active">Cake</button>
+    <button data-i="1">Ramen</button>
+    <button data-i="2">Burger</button>
+    <button data-i="3">Dim Sum</button>
+    <button data-i="4">Sushi</button>
+  </div>
+
+  <div id="infoPanel">
+    <div class="drag-handle"></div>
+    <div class="ribbon">
+      <h2 id="dishName"></h2>
+      <span class="price" id="dishPrice"></span>
+    </div>
+    <p class="desc" id="dishDesc"></p>
+
+    <div class="section-title">Nutritional Information (per serving)</div>
+    <div class="nutri-grid" id="nutriGrid"></div>
+
+    <div class="section-title">More Details</div>
+    <div class="more-details" id="moreDetails"></div>
+  </div>
+
+  <a-scene
+    mindar-image="imageTargetSrc: targets.mind;"
+    color-space="sRGB"
+    renderer="colorManagement: true, physicallyCorrectLights"
+    vr-mode-ui="enabled: false"
+    device-orientation-permission-ui="enabled: false"
+  >
+    <a-assets>
+      <a-asset-item id="cakeModel" src="models/Strawberry_Cake.glb"></a-asset-item>
+      <a-asset-item id="ramenModel" src="models/Ramen.glb"></a-asset-item>
+      <a-asset-item id="burgerModel" src="models/burger.glb"></a-asset-item>
+      <a-asset-item id="dimsumModel" src="models/Dim_Sum.glb"></a-asset-item>
+      <a-asset-item id="sushiModel" src="models/Sushi.glb"></a-asset-item>
+    </a-assets>
+
+    <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+
+    <a-entity id="target" mindar-image-target="targetIndex: 0">
+      <a-entity id="model-0" drag-rotate visible="true">
+        <a-gltf-model src="#cakeModel" position="0 0 0.1" scale="0.1 0.1 0.1"></a-gltf-model>
+      </a-entity>
+      <a-entity id="model-1" drag-rotate visible="false">
+        <a-gltf-model src="#ramenModel" position="0 0 0.1" scale="0.1 0.1 0.1"></a-gltf-model>
+      </a-entity>
+      <a-entity id="model-2" drag-rotate visible="false">
+        <a-gltf-model src="#burgerModel" position="0 0 0.1" scale="1.5 1.5 1.5"></a-gltf-model>
+      </a-entity>
+      <a-entity id="model-3" drag-rotate visible="false">
+        <a-gltf-model src="#dimsumModel" position="0 0 0.1" scale="0.1 0.1 0.1"></a-gltf-model>
+      </a-entity>
+      <a-entity id="model-4" drag-rotate visible="false">
+        <a-gltf-model src="#sushiModel" position="0 0 0.1" scale="1.5 1.5 1.5"></a-gltf-model>
+      </a-entity>
+    </a-entity>
+  </a-scene>
+
+  <script>
+    // ---- drag to rotate component ----
+    AFRAME.registerComponent('drag-rotate', {
+      init: function () {
+        this.rotY = 0;
+        this.dragging = false;
+        this.lastX = 0;
+        const el = this.el;
+
+        window.addEventListener('touchstart', (e) => {
+          if (el.getAttribute('visible') === false || !el.getAttribute('visible')) return;
+          this.dragging = true;
+          this.lastX = e.touches[0].clientX;
+        });
+        window.addEventListener('touchmove', (e) => {
+          if (!this.dragging) return;
+          const dx = e.touches[0].clientX - this.lastX;
+          this.lastX = e.touches[0].clientX;
+          this.rotY += dx * 0.5;
+          el.setAttribute('rotation', `0 ${this.rotY} 0`);
+        });
+        window.addEventListener('touchend', () => { this.dragging = false; });
+
+        // mouse support (desktop testing)
+        window.addEventListener('mousedown', (e) => {
+          if (el.getAttribute('visible') === false || !el.getAttribute('visible')) return;
+          this.dragging = true;
+          this.lastX = e.clientX;
+        });
+        window.addEventListener('mousemove', (e) => {
+          if (!this.dragging) return;
+          const dx = e.clientX - this.lastX;
+          this.lastX = e.clientX;
+          this.rotY += dx * 0.5;
+          el.setAttribute('rotation', `0 ${this.rotY} 0`);
+        });
+        window.addEventListener('mouseup', () => { this.dragging = false; });
+      }
+    });
+
+    const dishes = [
+      {
+        name: "Strawberry Choco Cake", price: "₹120",
+        desc: "Moist chocolate sponge layered with strawberry mousse, fresh berries & creamy delight.",
+        nutri: { cal: "320 kcal", carbs: "42 g", protein: "4 g", fat: "14 g", sugar: "28 g" },
+        details: { serving: "1 Slice (120g)", allergens: "Wheat, Milk, Egg, Soy", pair: "Hot Coffee / Cold Milk", available: "All Day" }
+      },
+      {
+        name: "Steamy Ramen", price: "₹180",
+        desc: "Rich savory broth with soft noodles, soy egg, chashu pork & fresh vegetables.",
+        nutri: { cal: "450 kcal", carbs: "55 g", protein: "18 g", fat: "16 g", sugar: "4 g" },
+        details: { serving: "1 Bowl (400g)", allergens: "Wheat, Egg, Soy", pair: "Green Tea", available: "All Day" }
+      },
+      {
+        name: "Classic Burger Meal", price: "₹150",
+        desc: "Juicy veg/chicken burger with fresh veggies, cheese & crispy fries.",
+        nutri: { cal: "650 kcal", carbs: "55 g", protein: "28 g", fat: "35 g", sugar: "6 g" },
+        details: { serving: "1 Meal (350g)", allergens: "Wheat, Milk, Egg", pair: "Cola / Milkshake", available: "All Day" }
+      },
+      {
+        name: "Dim Sum (6 pcs)", price: "₹110",
+        desc: "Soft & juicy steamed buns with a savory filling, served warm.",
+        nutri: { cal: "300 kcal", carbs: "30 g", protein: "12 g", fat: "12 g", sugar: "3 g" },
+        details: { serving: "6 pcs (180g)", allergens: "Wheat, Soy", pair: "Chili Oil / Green Tea", available: "All Day" }
+      },
+      {
+        name: "Sushi Set (3 pcs)", price: "₹160",
+        desc: "2 Salmon Nigiri + 1 Cucumber Maki, freshly made with premium rice.",
+        nutri: { cal: "180 kcal", carbs: "25 g", protein: "10 g", fat: "4 g", sugar: "2 g" },
+        details: { serving: "3 pcs (150g)", allergens: "Fish, Soy", pair: "Soy Sauce / Wasabi", available: "All Day" }
+      }
+    ];
+
+    let currentIndex = 0;
+
+    function renderNutri(n) {
+      const grid = document.getElementById('nutriGrid');
+      grid.innerHTML = `
+        <div><span class="emoji">🔥</span>Calories<b>${n.cal}</b></div>
+        <div><span class="emoji">🌾</span>Carbs<b>${n.carbs}</b></div>
+        <div><span class="emoji">💧</span>Protein<b>${n.protein}</b></div>
+        <div><span class="emoji">🥑</span>Fat<b>${n.fat}</b></div>
+        <div><span class="emoji">🍬</span>Sugar<b>${n.sugar}</b></div>
+      `;
+    }
+
+    function renderDetails(d) {
+      const box = document.getElementById('moreDetails');
+      box.innerHTML = `
+        <div class="row"><span class="label">Serving Size</span><span>${d.serving}</span></div>
+        <div class="row"><span class="label">Allergens</span><span>${d.allergens}</span></div>
+        <div class="row"><span class="label">Best Enjoyed With</span><span>${d.pair}</span></div>
+        <div class="row"><span class="label">Available</span><span>${d.available}</span></div>
+      `;
+    }
+
+    function showDish(i) {
+      for (let j = 0; j < 5; j++) {
+        document.getElementById('model-' + j).setAttribute('visible', j === i);
+      }
+      document.querySelectorAll('#dishBar button').forEach(b => b.classList.remove('active'));
+      document.querySelector('#dishBar button[data-i="' + i + '"]').classList.add('active');
+
+      const dish = dishes[i];
+      document.getElementById('dishName').textContent = dish.name;
+      document.getElementById('dishPrice').textContent = dish.price;
+      document.getElementById('dishDesc').textContent = dish.desc;
+      renderNutri(dish.nutri);
+      renderDetails(dish.details);
+      currentIndex = i;
+    }
+
+    document.querySelectorAll('#dishBar button').forEach(btn => {
+      btn.addEventListener('click', () => showDish(parseInt(btn.dataset.i)));
+    });
+
+    const target = document.getElementById('target');
+    target.addEventListener('targetFound', () => {
+      document.getElementById('scanHint').style.display = 'none';
+      document.getElementById('dishBar').style.display = 'flex';
+      document.getElementById('infoPanel').classList.add('active');
+      document.getElementById('rotateHint').style.display = 'flex';
+      showDish(currentIndex);
+    });
+    target.addEventListener('targetLost', () => {
+      document.getElementById('scanHint').style.display = 'block';
+      document.getElementById('dishBar').style.display = 'none';
+      document.getElementById('infoPanel').classList.remove('active');
+      document.getElementById('rotateHint').style.display = 'none';
+    });
+  </script>
+
+</body>
+</html>
