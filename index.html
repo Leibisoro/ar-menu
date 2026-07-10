@@ -7,87 +7,145 @@
   <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; }
-    body { margin: 0; font-family:'Nunito', sans-serif; }
+    html, body { margin: 0; font-family:'Nunito', sans-serif; background:#FBEFDD; overflow:hidden; }
 
-    #scanHint {
+    /* hide unwanted native/aframe UI */
+    .a-enter-vr, .a-enter-ar, .a-orientation-modal { display: none !important; }
+    video::-webkit-media-controls,
+    video::-internal-media-controls-overlay-cast-button { display: none !important; }
+
+    /* ---------- HEADER ---------- */
+    #header {
       position: fixed;
-      top: 20px; left: 20px; right: 20px;
+      top: 0; left: 0; right: 0;
+      z-index: 9999;
+      background: #FBEFDD;
+      padding: 14px 16px 10px;
       text-align: center;
-      background: rgba(255,248,237,0.92);
-      border-radius: 14px;
-      padding: 10px;
-      font-family:'Fredoka', sans-serif;
-      color: #5B3A29;
-      z-index: 9999;
     }
-
-    #dishBar {
-      position: fixed;
-      top: 90px; left: 10px;
-      display: none;
-      flex-direction: column;
-      gap: 8px;
-      padding: 8px;
-      background: rgba(251,239,221,0.85);
-      border-radius: 16px;
-      z-index: 9999;
-      max-height: 55vh;
-      overflow-y: auto;
+    #header .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
     }
-    #dishBar button {
-      font-family:'Fredoka', sans-serif;
-      font-size: 0.78em;
-      border: 2px solid #D8B48C;
-      background: #FFF8ED;
-      color: #5B3A29;
-      border-radius: 16px;
-      padding: 8px 10px;
-      white-space: nowrap;
-    }
-    #dishBar button.active {
-      background: #D1495B;
-      color: white;
-      border-color: #D1495B;
-    }
-
-    /* rotate hint chip */
-    #rotateHint {
-      position: fixed;
-      top: 72px;
-      right: 16px;
-      display: none;
-      background: rgba(255,255,255,0.9);
-      border-radius: 50%;
+    .circle-btn {
       width: 40px; height: 40px;
+      border-radius: 50%;
+      background: #F3AEB8;
+      display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.1em;
-      z-index: 9999;
+      font-size: 1.2em;
+      color: white;
+      flex-shrink: 0;
+    }
+    #header h1 {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.5em;
+      margin: 0;
+      color: #3B2318;
+    }
+    #header .subtitle {
+      font-size: 0.82em;
+      color: #8A6A56;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    /* ---------- AR FRAME AREA ---------- */
+    #frameWrap {
+      position: fixed;
+      top: 92px; left: 16px; right: 16px;
+      height: 42vh;
+      z-index: 5;
+      border-radius: 24px;
+      border: 6px solid #FFFFFF;
+      box-shadow: 0 6px 18px rgba(90,60,40,0.18);
+      overflow: hidden;
+      background: #eee;
+    }
+    #badge3d {
+      position: fixed;
+      z-index: 9998;
+      top: 108px; right: 30px;
+      background: rgba(255,255,255,0.92);
+      border-radius: 50%;
+      width: 42px; height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75em;
+      font-weight: 800;
+      color: #5B3A29;
       box-shadow: 0 2px 6px rgba(0,0,0,0.15);
     }
 
-    /* sliding info panel */
+    #scanHint {
+      position: fixed;
+      top: 45%;
+      left: 30px; right: 30px;
+      text-align: center;
+      z-index: 6;
+      font-family: 'Fredoka', sans-serif;
+      color: #5B3A29;
+      background: rgba(255,255,255,0.85);
+      padding: 10px;
+      border-radius: 14px;
+    }
+
+    /* dot indicators */
+    #dots {
+      position: fixed;
+      z-index: 9999;
+      top: calc(92px + 42vh + 10px);
+      left: 0; right: 0;
+      display: none;
+      justify-content: center;
+      gap: 8px;
+    }
+    #dots .dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: #E3C9A6;
+    }
+    #dots .dot.active {
+      background: #D1495B;
+      width: 22px;
+      border-radius: 6px;
+    }
+    #swipeHint {
+      position: fixed;
+      top: calc(92px + 42vh + 26px);
+      left: 0; right: 0;
+      text-align: center;
+      font-size: 0.72em;
+      color: #A98A6F;
+      display: none;
+      z-index: 9999;
+    }
+
+    /* ---------- INFO PANEL ---------- */
     #infoPanel {
       position: fixed;
       left: 0; right: 0; bottom: 0;
-      max-height: 46vh;
+      top: calc(92px + 42vh + 46px);
       overflow-y: auto;
       display: none;
       background: #FBEFDD;
       border-radius: 22px 22px 0 0;
       z-index: 9999;
-      padding: 14px 16px 90px;
-      box-shadow: 0 -4px 20px rgba(0,0,0,0.15);
+      padding: 14px 18px 40px;
+      box-shadow: 0 -6px 20px rgba(0,0,0,0.12);
     }
     #infoPanel.active { display: block; }
 
     .ribbon {
       background: linear-gradient(90deg, #F3AEB8, #F6C6CE);
       border-radius: 14px;
-      padding: 10px 14px;
+      padding: 12px 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -95,35 +153,37 @@
     }
     .ribbon h2 {
       font-family:'Fredoka', sans-serif;
-      font-size: 1.15em;
+      font-size: 1.3em;
       margin: 0;
-      color: #5B3A29;
+      color: #3B2318;
     }
     .ribbon .price {
       background: #FFF3D6;
       border-radius: 20px;
-      padding: 4px 12px;
-      font-weight: 800;
-      color: #B5432F;
-      font-size: 0.95em;
+      padding: 5px 14px;
+      font-weight: 900;
+      color: #A9331F;
+      font-size: 1.05em;
       white-space: nowrap;
     }
 
     .desc {
-      font-size: 0.88em;
-      color: #8A6A56;
-      margin: 0 2px 12px;
-      line-height: 1.4;
+      font-size: 1em;
+      font-weight: 700;
+      color: #5B3A29;
+      margin: 0 2px 14px;
+      line-height: 1.5;
     }
 
     .section-title {
       font-family:'Fredoka', sans-serif;
-      font-size: 0.95em;
-      color: #5B3A29;
+      font-weight: 600;
+      font-size: 1.05em;
+      color: #3B2318;
       background: #F6D9C4;
       border-radius: 10px;
-      padding: 7px 10px;
-      margin-bottom: 6px;
+      padding: 8px 12px;
+      margin-bottom: 8px;
     }
 
     .nutri-grid {
@@ -132,64 +192,82 @@
       gap: 4px;
       background: #FFF8ED;
       border-radius: 12px;
-      padding: 10px 4px;
-      margin-bottom: 12px;
+      padding: 14px 4px;
+      margin-bottom: 14px;
       text-align: center;
     }
-    .nutri-grid div { font-size: 0.72em; color: #5B3A29; }
-    .nutri-grid .emoji { font-size: 1.1em; display:block; }
-    .nutri-grid b { display:block; font-size: 0.85em; }
+    .nutri-grid div { font-size: 0.8em; color: #3B2318; font-weight: 700; }
+    .nutri-grid .emoji { font-size: 1.5em; display:block; margin-bottom: 2px; }
+    .nutri-grid b { display:block; font-size: 1em; font-weight: 900; color: #3B2318; margin-top: 2px; }
 
     .more-details {
       background: #FFF8ED;
       border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 0.82em;
-      color: #5B3A29;
+      padding: 12px 14px;
+      font-size: 0.95em;
+      font-weight: 700;
+      color: #3B2318;
+      position: relative;
     }
     .more-details .row {
       display: flex;
       justify-content: space-between;
-      padding: 6px 0;
+      padding: 8px 0;
       border-bottom: 1px dashed #E3C9A6;
     }
     .more-details .row:last-child { border-bottom: none; }
-    .more-details .label { color: #A98A6F; }
-
-    .drag-handle {
-      width: 40px; height: 5px;
-      background: #D8B48C;
-      border-radius: 3px;
-      margin: 0 auto 10px;
+    .more-details .label { color: #A9805F; font-weight: 700; }
+    .teddy {
+      position: absolute;
+      bottom: -16px; left: -12px;
+      width: 44px;
+      height: auto;
+      z-index: 2;
+    }
+    .tape {
+      position: absolute;
+      top: -14px; right: 10px;
+      width: 60px;
+      height: auto;
+      transform: rotate(8deg);
+      z-index: 2;
     }
   </style>
 </head>
 <body>
 
-  <div id="scanHint">Point your camera at the menu 🍡</div>
-  <div id="rotateHint">🔄</div>
-
-  <div id="dishBar">
-    <button data-i="0" class="active">Cake</button>
-    <button data-i="1">Ramen</button>
-    <button data-i="2">Burger</button>
-    <button data-i="3">Dim Sum</button>
-    <button data-i="4">Sushi</button>
+  <div id="header">
+    <div class="row">
+      <div class="circle-btn">←</div>
+      <div>
+        <h1>✨ Menu Details ✨</h1>
+        <div class="subtitle">Drag up/down to rotate the dish!</div>
+      </div>
+      <div class="circle-btn">♥</div>
+    </div>
   </div>
 
+  <div id="frameWrap"></div>
+  <div id="badge3d">🔄3D</div>
+  <div id="scanHint">Point your camera at the menu 🍡</div>
+  <div id="dots"></div>
+  <div id="swipeHint">⟵ swipe to see other dishes ⟶</div>
+
   <div id="infoPanel">
-    <div class="drag-handle"></div>
     <div class="ribbon">
       <h2 id="dishName"></h2>
       <span class="price" id="dishPrice"></span>
     </div>
     <p class="desc" id="dishDesc"></p>
 
-    <div class="section-title">Nutritional Information (per serving)</div>
+    <div class="section-title">🍽️ Nutritional Information (per serving)</div>
     <div class="nutri-grid" id="nutriGrid"></div>
 
-    <div class="section-title">More Details</div>
-    <div class="more-details" id="moreDetails"></div>
+    <div class="section-title">📋 More Details</div>
+    <div class="more-details" id="moreDetails">
+      <img class="teddy" src="images/teddy.png" alt="">
+      <img class="tape" src="images/tape.png" alt="">
+    </div>
   </div>
 
   <a-scene
@@ -198,6 +276,7 @@
     renderer="colorManagement: true, physicallyCorrectLights"
     vr-mode-ui="enabled: false"
     device-orientation-permission-ui="enabled: false"
+    embedded
   >
     <a-assets>
       <a-asset-item id="cakeModel" src="models/Strawberry_Cake.glb"></a-asset-item>
@@ -210,61 +289,29 @@
     <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
 
     <a-entity id="target" mindar-image-target="targetIndex: 0">
-      <a-entity id="model-0" drag-rotate visible="true">
+      <a-entity id="model-0" rotate-target visible="true">
         <a-gltf-model src="#cakeModel" position="0 0 0.1" scale="0.1 0.1 0.1"></a-gltf-model>
       </a-entity>
-      <a-entity id="model-1" drag-rotate visible="false">
+      <a-entity id="model-1" rotate-target visible="false">
         <a-gltf-model src="#ramenModel" position="0 0 0.1" scale="0.1 0.1 0.1"></a-gltf-model>
       </a-entity>
-      <a-entity id="model-2" drag-rotate visible="false">
+      <a-entity id="model-2" rotate-target visible="false">
         <a-gltf-model src="#burgerModel" position="0 0 0.1" scale="1.5 1.5 1.5"></a-gltf-model>
       </a-entity>
-      <a-entity id="model-3" drag-rotate visible="false">
+      <a-entity id="model-3" rotate-target visible="false">
         <a-gltf-model src="#dimsumModel" position="0 0 0.1" scale="0.1 0.1 0.1"></a-gltf-model>
       </a-entity>
-      <a-entity id="model-4" drag-rotate visible="false">
+      <a-entity id="model-4" rotate-target visible="false">
         <a-gltf-model src="#sushiModel" position="0 0 0.1" scale="1.5 1.5 1.5"></a-gltf-model>
       </a-entity>
     </a-entity>
   </a-scene>
 
   <script>
-    // ---- drag to rotate component ----
-    AFRAME.registerComponent('drag-rotate', {
+    // ---- component just to allow rotation attribute updates ----
+    AFRAME.registerComponent('rotate-target', {
       init: function () {
-        this.rotY = 0;
-        this.dragging = false;
-        this.lastX = 0;
-        const el = this.el;
-
-        window.addEventListener('touchstart', (e) => {
-          if (el.getAttribute('visible') === false || !el.getAttribute('visible')) return;
-          this.dragging = true;
-          this.lastX = e.touches[0].clientX;
-        });
-        window.addEventListener('touchmove', (e) => {
-          if (!this.dragging) return;
-          const dx = e.touches[0].clientX - this.lastX;
-          this.lastX = e.touches[0].clientX;
-          this.rotY += dx * 0.5;
-          el.setAttribute('rotation', `0 ${this.rotY} 0`);
-        });
-        window.addEventListener('touchend', () => { this.dragging = false; });
-
-        // mouse support (desktop testing)
-        window.addEventListener('mousedown', (e) => {
-          if (el.getAttribute('visible') === false || !el.getAttribute('visible')) return;
-          this.dragging = true;
-          this.lastX = e.clientX;
-        });
-        window.addEventListener('mousemove', (e) => {
-          if (!this.dragging) return;
-          const dx = e.clientX - this.lastX;
-          this.lastX = e.clientX;
-          this.rotY += dx * 0.5;
-          el.setAttribute('rotation', `0 ${this.rotY} 0`);
-        });
-        window.addEventListener('mouseup', () => { this.dragging = false; });
+        this.rotX = 0;
       }
     });
 
@@ -303,9 +350,16 @@
 
     let currentIndex = 0;
 
+    // build dots
+    const dotsWrap = document.getElementById('dots');
+    dishes.forEach((_, i) => {
+      const d = document.createElement('div');
+      d.className = 'dot' + (i === 0 ? ' active' : '');
+      dotsWrap.appendChild(d);
+    });
+
     function renderNutri(n) {
-      const grid = document.getElementById('nutriGrid');
-      grid.innerHTML = `
+      document.getElementById('nutriGrid').innerHTML = `
         <div><span class="emoji">🔥</span>Calories<b>${n.cal}</b></div>
         <div><span class="emoji">🌾</span>Carbs<b>${n.carbs}</b></div>
         <div><span class="emoji">💧</span>Protein<b>${n.protein}</b></div>
@@ -315,8 +369,9 @@
     }
 
     function renderDetails(d) {
-      const box = document.getElementById('moreDetails');
-      box.innerHTML = `
+      document.getElementById('moreDetails').innerHTML = `
+        <img class="teddy" src="images/teddy.png" alt="">
+        <img class="tape" src="images/tape.png" alt="">
         <div class="row"><span class="label">Serving Size</span><span>${d.serving}</span></div>
         <div class="row"><span class="label">Allergens</span><span>${d.allergens}</span></div>
         <div class="row"><span class="label">Best Enjoyed With</span><span>${d.pair}</span></div>
@@ -327,9 +382,11 @@
     function showDish(i) {
       for (let j = 0; j < 5; j++) {
         document.getElementById('model-' + j).setAttribute('visible', j === i);
+        document.getElementById('model-' + j).setAttribute('rotation', '0 0 0');
       }
-      document.querySelectorAll('#dishBar button').forEach(b => b.classList.remove('active'));
-      document.querySelector('#dishBar button[data-i="' + i + '"]').classList.add('active');
+      document.querySelectorAll('#dots .dot').forEach((d, idx) => {
+        d.classList.toggle('active', idx === i);
+      });
 
       const dish = dishes[i];
       document.getElementById('dishName').textContent = dish.name;
@@ -340,24 +397,69 @@
       currentIndex = i;
     }
 
-    document.querySelectorAll('#dishBar button').forEach(btn => {
-      btn.addEventListener('click', () => showDish(parseInt(btn.dataset.i)));
-    });
+    // ---- swipe (change dish) + vertical drag (rotate model) on the frame ----
+    const frame = document.getElementById('frameWrap');
+    let startX = 0, startY = 0, dragging = false, mode = null;
+    let rotX = 0;
+
+    function dragStart(x, y) {
+      dragging = true; mode = null; startX = x; startY = y;
+    }
+    function dragMove(x, y) {
+      if (!dragging) return;
+      const dx = x - startX;
+      const dy = y - startY;
+      if (mode === null && (Math.abs(dx) > 12 || Math.abs(dy) > 12)) {
+        mode = Math.abs(dx) > Math.abs(dy) ? 'swipe' : 'rotate';
+      }
+      if (mode === 'rotate') {
+        rotX += (y - startY) * 0.4;
+        startY = y;
+        const activeModel = document.getElementById('model-' + currentIndex);
+        activeModel.setAttribute('rotation', `${rotX} 0 0`);
+      }
+    }
+    function dragEnd(x, y) {
+      if (mode === 'swipe') {
+        const dx = x - startX;
+        if (dx < -40 && currentIndex < dishes.length - 1) showDish(currentIndex + 1);
+        else if (dx > 40 && currentIndex > 0) showDish(currentIndex - 1);
+      }
+      dragging = false; mode = null; rotX = 0;
+    }
+
+    frame.addEventListener('touchstart', e => dragStart(e.touches[0].clientX, e.touches[0].clientY));
+    frame.addEventListener('touchmove', e => { dragMove(e.touches[0].clientX, e.touches[0].clientY); e.preventDefault(); }, { passive: false });
+    frame.addEventListener('touchend', e => dragEnd(e.changedTouches[0].clientX, e.changedTouches[0].clientY));
+
+    frame.addEventListener('mousedown', e => dragStart(e.clientX, e.clientY));
+    window.addEventListener('mousemove', e => dragMove(e.clientX, e.clientY));
+    window.addEventListener('mouseup', e => dragEnd(e.clientX, e.clientY));
 
     const target = document.getElementById('target');
     target.addEventListener('targetFound', () => {
       document.getElementById('scanHint').style.display = 'none';
-      document.getElementById('dishBar').style.display = 'flex';
+      document.getElementById('dots').style.display = 'flex';
+      document.getElementById('swipeHint').style.display = 'block';
       document.getElementById('infoPanel').classList.add('active');
-      document.getElementById('rotateHint').style.display = 'flex';
       showDish(currentIndex);
     });
     target.addEventListener('targetLost', () => {
       document.getElementById('scanHint').style.display = 'block';
-      document.getElementById('dishBar').style.display = 'none';
+      document.getElementById('dots').style.display = 'none';
+      document.getElementById('swipeHint').style.display = 'none';
       document.getElementById('infoPanel').classList.remove('active');
-      document.getElementById('rotateHint').style.display = 'none';
     });
+
+    // disable picture-in-picture icon on the camera video once it's created
+    const observer = new MutationObserver(() => {
+      document.querySelectorAll('video').forEach(v => {
+        v.disablePictureInPicture = true;
+        v.setAttribute('disablepictureinpicture', 'true');
+        v.setAttribute('controlslist', 'nodownload noplaybackrate nofullscreen');
+      });
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
   </script>
 
 </body>
