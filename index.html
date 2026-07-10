@@ -63,9 +63,9 @@
       z-index: 5;
       border-radius: 24px;
       border: 6px solid #FFFFFF;
-      box-shadow: 0 6px 18px rgba(90,60,40,0.18);
+      box-shadow: 0 0 0 9999px #FBEFDD, 0 6px 18px rgba(90,60,40,0.18);
       overflow: hidden;
-      background: #eee;
+      background: transparent;
     }
     #badge3d {
       position: fixed;
@@ -137,74 +137,74 @@
       background: #FBEFDD;
       border-radius: 22px 22px 0 0;
       z-index: 9999;
-      padding: 14px 18px 40px;
+      padding: 12px 16px 30px;
       box-shadow: 0 -6px 20px rgba(0,0,0,0.12);
     }
     #infoPanel.active { display: block; }
 
     .ribbon {
       background: linear-gradient(90deg, #F3AEB8, #F6C6CE);
-      border-radius: 14px;
-      padding: 12px 16px;
+      border-radius: 12px;
+      padding: 9px 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 10px;
+      margin-bottom: 6px;
     }
     .ribbon h2 {
       font-family:'Fredoka', sans-serif;
-      font-size: 1.3em;
+      font-size: 1.15em;
       margin: 0;
       color: #3B2318;
     }
     .ribbon .price {
       background: #FFF3D6;
       border-radius: 20px;
-      padding: 5px 14px;
+      padding: 4px 12px;
       font-weight: 900;
       color: #A9331F;
-      font-size: 1.05em;
+      font-size: 0.95em;
       white-space: nowrap;
     }
 
     .desc {
-      font-size: 1em;
+      font-size: 0.85em;
       font-weight: 700;
       color: #5B3A29;
-      margin: 0 2px 14px;
-      line-height: 1.5;
+      margin: 0 2px 10px;
+      line-height: 1.35;
     }
 
     .section-title {
       font-family:'Fredoka', sans-serif;
       font-weight: 600;
-      font-size: 1.05em;
+      font-size: 0.88em;
       color: #3B2318;
       background: #F6D9C4;
-      border-radius: 10px;
-      padding: 8px 12px;
-      margin-bottom: 8px;
+      border-radius: 8px;
+      padding: 5px 10px;
+      margin-bottom: 5px;
     }
 
     .nutri-grid {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      gap: 4px;
+      gap: 2px;
       background: #FFF8ED;
-      border-radius: 12px;
-      padding: 14px 4px;
-      margin-bottom: 14px;
+      border-radius: 10px;
+      padding: 8px 2px;
+      margin-bottom: 8px;
       text-align: center;
     }
-    .nutri-grid div { font-size: 0.8em; color: #3B2318; font-weight: 700; }
-    .nutri-grid .emoji { font-size: 1.5em; display:block; margin-bottom: 2px; }
-    .nutri-grid b { display:block; font-size: 1em; font-weight: 900; color: #3B2318; margin-top: 2px; }
+    .nutri-grid div { font-size: 0.68em; color: #3B2318; font-weight: 700; }
+    .nutri-grid .emoji { font-size: 1.15em; display:block; margin-bottom: 1px; }
+    .nutri-grid b { display:block; font-size: 0.85em; font-weight: 900; color: #3B2318; margin-top: 1px; }
 
     .more-details {
       background: #FFF8ED;
-      border-radius: 12px;
-      padding: 12px 14px;
-      font-size: 0.95em;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.8em;
       font-weight: 700;
       color: #3B2318;
       position: relative;
@@ -212,24 +212,25 @@
     .more-details .row {
       display: flex;
       justify-content: space-between;
-      padding: 8px 0;
+      padding: 5px 0;
       border-bottom: 1px dashed #E3C9A6;
     }
     .more-details .row:last-child { border-bottom: none; }
     .more-details .label { color: #A9805F; font-weight: 700; }
     .teddy {
       position: absolute;
-      bottom: -16px; left: -12px;
-      width: 44px;
+      bottom: -20px; left: -16px;
+      width: 68px;
       height: auto;
+      transform: rotate(-8deg);
       z-index: 2;
     }
     .tape {
       position: absolute;
-      top: -14px; right: 10px;
-      width: 60px;
+      top: -18px; right: -6px;
+      width: 82px;
       height: auto;
-      transform: rotate(8deg);
+      transform: rotate(18deg);
       z-index: 2;
     }
   </style>
@@ -260,10 +261,10 @@
     </div>
     <p class="desc" id="dishDesc"></p>
 
-    <div class="section-title">🍽️ Nutritional Information (per serving)</div>
+    <div class="section-title">Nutritional Information (per serving)</div>
     <div class="nutri-grid" id="nutriGrid"></div>
 
-    <div class="section-title">📋 More Details</div>
+    <div class="section-title">More Details</div>
     <div class="more-details" id="moreDetails">
       <img class="teddy" src="images/teddy.png" alt="">
       <img class="tape" src="images/tape.png" alt="">
